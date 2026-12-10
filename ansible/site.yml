@@ -1,0 +1,36 @@
+---
+- name: Prepare Cafe DevOps host
+  hosts: local
+  gather_facts: true
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+    log_dir: "{{ project_dir }}/logs"
+  tasks:
+    - name: Ensure Python 3 is available
+      ansible.builtin.command: python3 --version
+      changed_when: false
+
+    - name: Create log directory
+      ansible.builtin.file:
+        path: "{{ log_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Install app dependencies in a virtualenv
+      ansible.builtin.pip:
+        requirements: "{{ project_dir }}/requirements.txt"
+        virtualenv: "{{ project_dir }}/.venv-ansible"
+        virtualenv_command: python3 -m venv
+
+    - name: Ensure Docker is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+      become: true
+      ignore_errors: true
+
+    - name: Show next steps
+      ansible.builtin.debug:
+        msg:
+          - "Environment ready. Run: cd {{ project_dir }} && docker compose up -d --build"
+          - "Then open http://localhost:5000"

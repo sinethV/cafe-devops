@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cafe DevOps ☕</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="container">
+<header><div><p class="eyebrow">DEVOPS PRACTICE PROJECT</p><h1>☕ Cafe DevOps</h1><p class="muted">A tiny cafe app for practising the full DevOps toolchain.</p></div>
+<div class="stats"><div class="stat"><strong>{{ total_orders }}</strong><span>Orders</span></div><div class="stat"><strong>${{ total_revenue }}</strong><span>Revenue</span></div></div></header>
+<nav class="links"><a href="/health">Health</a><a href="/metrics">Metrics</a><a href="/api/orders">JSON API</a></nav>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for c,m in messages %}<div class="notice {{ c }}">{{ m }}</div>{% endfor %}{% endif %}{% endwith %}
+<section class="panel"><h2>Order a drink</h2>
+<form class="order-form" method="post" action="{{ url_for('place_order') }}">
+<label>Your name<input name="customer" placeholder="e.g. Sokha" maxlength="60"></label>
+<label>Item<select name="item_id">{% for i in menu %}<option value="{{ i.id }}">{{ i.name }} — ${{ i.price }}</option>{% endfor %}</select></label>
+<label>Qty<input name="quantity" type="number" min="1" max="10" value="1"></label>
+<button>Place order</button></form></section>
+<section class="panel"><h2>Menu</h2><div class="menu">
+{% for i in menu %}<div class="item"><span class="emoji">{{ '☕' if i.category=='Coffee' else ('🍵' if i.category=='Tea' else '🥐') }}</span><div><strong>{{ i.name }}</strong><small>{{ i.category }}</small></div><span class="price">${{ i.price }}</span></div>{% endfor %}
+</div></section>
+<section class="panel"><h2>Recent orders</h2>
+{% if orders %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in orders %}<tr><td>#{{ o.id }}</td><td>{{ o.customer }}</td><td>{{ o.item_name }}</td><td>{{ o.quantity }}</td><td>${{ '%.2f'|format(o.price*o.quantity) }}</td><td><span class="badge {{ o.status }}">{{ o.status }}</span></td><td>{% if o.status != 'completed' %}<form method="post" action="{{ url_for('complete_order', order_id=o.id) }}"><button class="small">Complete</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No orders yet — place the first one above.</div>{% endif %}</section>
+<footer>Flask · SQLite · Docker · Terraform · Ansible · Kubernetes · Prometheus · Grafana · Loki</footer>
+</main></body></html>
