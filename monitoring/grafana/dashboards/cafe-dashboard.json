@@ -19,14 +19,14 @@
       "id": 2, "type": "stat", "title": "Total Orders",
       "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"refId": "A", "expr": "sum(increase(cafe_orders_total[6h]))"}],
+      "targets": [{"refId": "A", "expr": "sum(cafe_orders_total)"}],
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
     },
     {
       "id": 3, "type": "stat", "title": "Revenue (est.)",
       "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"refId": "A", "expr": "sum(increase(cafe_revenue_total[6h]))"}],
+      "targets": [{"refId": "A", "expr": "sum(cafe_revenue_total)"}],
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
     },
     {
